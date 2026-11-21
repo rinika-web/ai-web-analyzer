@@ -29,3 +29,4 @@ Thumbs.db
 
 notes/
 /src/generated/prisma
+/src/lib/browser.js
