@@ -2,6 +2,18 @@ import { GoogleGenAI } from "@google/genai";
 
 const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY,
+
+    httpOptions: {
+        timeout: 120000,
+
+        retryOptions: {
+            attempts: 2,
+            initialDelay: 2,
+            maxDelay: 5,
+            expBase: 2,
+            jitter: 1,
+        },
+    },
 });
 
 
@@ -55,3 +67,5 @@ ${JSON.stringify(data, null, 2)}
     return JSON.parse(text);
 
 }
+
+

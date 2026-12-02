@@ -253,36 +253,51 @@ export async function POST(req) {
         // Gemini AI analysis
         // --------------------------------------------------
 
-        const aiSummary =
-            await measureStage(
-                timings,
-                "gemini",
-                () =>
-                    generateAISummary({
+         let aiSummary = null;
 
-                        url,
+        try {
+            aiSummary =
+                await measureStage(
+                    timings,
+                    "gemini",
+                    () =>
+                        generateAISummary({
 
-                        overallScore:
-                            scores.overall.score,
+                            url,
 
-                        seo:
-                            scores.seo.score,
+                            overallScore:
+                                scores.overall.score,
 
-                        performance:
-                            scores.performance.score,
+                            seo:
+                                scores.seo.score,
 
-                        accessibility:
-                            scores.accessibility.score,
+                            performance:
+                                scores.performance.score,
 
-                        bestPractices:
-                            scores.bestPractices.score,
+                            accessibility:
+                                scores.accessibility.score,
 
-                        issues,
+                            bestPractices:
+                                scores.bestPractices.score,
 
-                        recommendations
+                            issues,
 
-                    })
+                            recommendations
+
+                        })
+                );
+
+        } catch (error) {
+
+            console.error(
+                JSON.stringify({
+                    event: "gemini_summary_unavailable",
+                    requestId,
+                    error: error.message
+                })
             );
+
+        }
 
         // --------------------------------------------------
         // Database
@@ -323,7 +338,7 @@ export async function POST(req) {
                                 health:
                                     scores.overall.health,
 
-                                aiSummary,
+                                  ...(aiSummary ? { aiSummary } : {}),
 
                                 userId:
                                     user.userId
