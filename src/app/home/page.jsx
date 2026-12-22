@@ -7,46 +7,58 @@ export default function Dashboard() {
     const router = useRouter()
     const [data, setData] = useState(null)
     const [loading, setLoading] = useState(true)
+    const [error, setError] = useState("")
 
 
 
     useEffect(() => {
 
+    async function fetchDashboard() {
 
-        async function fetchDashboard() {
+        try {
 
+            const token = localStorage.getItem("token");
 
-            const token =
-                localStorage.getItem("token")
+            if (!token) {
+                router.replace("/login");
+                return;
+            }
 
+            const response = await fetch("/api/dashboard", {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
 
-            const response =
-                await fetch(
-                    "/api/dashboard",
-                    {
-                        headers: {
-                            Authorization:
-                                `Bearer ${token}`
-                        }
-                    }
-                )
+            if (response.status === 401) {
+                localStorage.removeItem("token");
+                router.replace("/login");
+                return;
+            }
 
+            if (!response.ok) {
+                throw new Error("Failed to load dashboard");
+            }
 
-            const result =
-                await response.json()
+            const result = await response.json();
 
+            setData(result);
 
-            setData(result)
+        } catch (err) {
 
-            setLoading(false)
+            setError("Unable to load dashboard. Please try again.");
+
+        } finally {
+
+            setLoading(false);
 
         }
 
+    }
 
-        fetchDashboard()
+    fetchDashboard();
 
-
-    }, [])
+}, [router]);
 
 
 
@@ -55,7 +67,13 @@ export default function Dashboard() {
         return <h1>Loading...</h1>
 
     }
+if (error) {
+    return <h1>{error}</h1>
+}
 
+if (!data || !Array.isArray(data.recent)) {
+    return <h1>Unable to load dashboard data.</h1>
+}
 
 
     return (

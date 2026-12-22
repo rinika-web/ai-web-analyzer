@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-test('homepage loads successfully', async ({ page }) => {
+test('unauthenticated visitor is redirected to login', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page).toHaveTitle("AI_Website_Analyzer");
+  await expect(page).toHaveURL(/\/login$/);
 });
